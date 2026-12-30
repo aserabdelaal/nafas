@@ -272,6 +272,7 @@ document.querySelectorAll('nav button').forEach(b=>{
   b.onclick=()=>{ showTab(b.dataset.tab); window.scrollTo({top:0,behavior:'smooth'}); location.hash=b.dataset.tab; };
 });
 if(['today','hist','map','method'].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(['today','hist','map','method'].includes(h)) showTab(h);});
 
 /* ---------- helpers ---------- */
 function sectorOf(w){
