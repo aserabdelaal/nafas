@@ -521,12 +521,13 @@ function tileFor(key,date,z){
   const y=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n);
   return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${c.id}/default/${date}/${c.tms}/${z}/${y}/${x}.${c.ext}`;
 }
+const probeKeep=[];
 function findLatestImage(cb){
-  const d=new Date(Date.now()-7*864e5); let tries=0;
+  const d=new Date(Date.now()-30*864e5); let tries=0;
   (function step(){
-    if(tries++>45){ cb(null); return; }
+    if(tries++>40){ cb(null); return; }
     const iso=d.toISOString().slice(0,10);
-    const im=new Image();
+    const im=new Image(); probeKeep.push(im);
     im.onload=()=>cb(iso);
     im.onerror=()=>{ d.setUTCDate(d.getUTCDate()-1); setTimeout(step,20); };
     im.src=tileFor('truecolor',iso,6);
@@ -559,7 +560,10 @@ function initMap(){
   mapObj=L.map('map',{zoomControl:true,attributionControl:true}).setView([31.19,32.33],9);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     {attribution:'&copy; Esri, HERE, Garmin, OpenStreetMap',maxZoom:12}).addTo(mapObj);
-  if($('mapDate')&&!$('mapDate').value) $('mapDate').value=latestMapDate();
+  if($('mapDate')){
+    $('mapDate').max=latestMapDate();
+    if(!$('mapDate').value) $('mapDate').value=latestMapDate();
+  }
   setMapLayer();
   document.querySelectorAll('.layerbtns button').forEach(b=>{
     b.onclick=()=>{
